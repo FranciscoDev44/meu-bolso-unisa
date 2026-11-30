@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir lançamento · Meu Bolso{% endblock %}
+{% block conteudo %}
+  <div class="formulario-estreito">
+    <h1 class="h3 mb-3">Excluir este lançamento?</h1>
+    <dl class="mb-4">
+      <dt>Data</dt><dd>{{ lancamento.data | data_br }}</dd>
+      <dt>Categoria</dt><dd>{{ lancamento.categoria.nome }}</dd>
+      <dt>Descrição</dt><dd>{{ lancamento.descricao or '—' }}</dd>
+      <dt>Valor</dt><dd class="valor">{{ '−' if lancamento.tipo == 'despesa' else '+' }}{{ lancamento.valor_centavos | brl }}</dd>
+    </dl>
+    <p class="text-secondary">Esta ação não pode ser desfeita.</p>
+    <form method="post" class="d-flex gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger">Excluir lançamento</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('lancamentos.lista') }}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

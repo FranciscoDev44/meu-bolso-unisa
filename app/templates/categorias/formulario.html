@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_campos.html" import campo, opcoes %}
+{% block titulo %}{{ titulo }} · Meu Bolso{% endblock %}
+{% block conteudo %}
+  <div class="formulario-estreito">
+    <h1 class="h3 mb-3">{{ titulo }}</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.nome) }}
+      {% if edicao %}
+        <p class="text-secondary">Tipo: {{ 'despesa' if categoria.tipo == 'despesa' else 'receita' }} (não pode ser alterado).</p>
+      {% else %}
+        {{ opcoes(form.tipo) }}
+      {% endif %}
+      <div class="d-flex gap-2">
+        {{ form.enviar(class_='btn btn-primary') }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('categorias.lista') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

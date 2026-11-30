@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Categorias · Meu Bolso{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Categorias</h1>
+    <a class="btn btn-primary" href="{{ url_for('categorias.nova') }}">Nova categoria</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <caption class="visually-hidden">Suas categorias de receita e despesa</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">Tipo</th>
+          <th scope="col" class="text-end">Lançamentos</th>
+          <th scope="col"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categorias %}
+        {% set total = contagens.get(c.id, 0) %}
+        <tr>
+          <td>{{ c.nome }}</td>
+          <td>{{ 'Despesa' if c.tipo == 'despesa' else 'Receita' }}</td>
+          <td class="text-end">{{ total }}</td>
+          <td class="text-nowrap text-end">
+            <a href="{{ url_for('categorias.editar', categoria_id=c.id) }}" aria-label="Renomear categoria {{ c.nome }}">Renomear</a>
+            {% if total == 0 %}
+              <span aria-hidden="true">·</span>
+              <a href="{{ url_for('categorias.excluir', categoria_id=c.id) }}" aria-label="Excluir categoria {{ c.nome }}">Excluir</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-secondary">Só é possível excluir categorias sem lançamentos.</p>
+{% endblock %}

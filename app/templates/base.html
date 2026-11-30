@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Meu Bolso{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="barra-topo">
+    <nav class="container d-flex align-items-center justify-content-between py-3" aria-label="Principal">
+      <a class="marca" href="{{ url_for('main.inicio') }}">Meu Bolso</a>
+      {% if current_user.is_authenticated %}
+      <ul class="nav me-auto ms-3">
+        <li class="nav-item"><a class="nav-link{{ ' ativo' if request.blueprint == 'painel' }}" href="{{ url_for('painel.mensal') }}" {{ 'aria-current=page' if request.blueprint == 'painel' }}>Painel</a></li>
+        <li class="nav-item"><a class="nav-link{{ ' ativo' if request.blueprint == 'lancamentos' }}" href="{{ url_for('lancamentos.lista') }}" {{ 'aria-current=page' if request.blueprint == 'lancamentos' }}>Lançamentos</a></li>
+        <li class="nav-item"><a class="nav-link{{ ' ativo' if request.blueprint == 'categorias' }}" href="{{ url_for('categorias.lista') }}" {{ 'aria-current=page' if request.blueprint == 'categorias' }}>Categorias</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-secondary small">{{ current_user.nome }}</span>
+        <form method="post" action="{{ url_for('auth.sair') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+        </form>
+      </div>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="conteudo" class="container py-4">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensagem in mensagens %}
+        <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+          {{ mensagem }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

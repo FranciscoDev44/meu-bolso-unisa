@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="auth-layout">
+  <section class="auth-apresentacao" aria-label="Sobre o sistema">
+    <h1>Veja para onde vai o seu dinheiro.</h1>
+    <p>Registre receitas e despesas, acompanhe os gastos por categoria e defina limites mensais para controlá-los.</p>
+  </section>
+  <section class="auth-formulario">
+    {% block formulario %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

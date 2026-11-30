@@ -1,0 +1,13 @@
+{% extends "auth/base_auth.html" %}
+{% from "_campos.html" import campo %}
+{% block titulo %}Entrar · Meu Bolso{% endblock %}
+{% block formulario %}
+  <h2 class="h4 mb-3">Entrar na sua conta</h2>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.email, autocomplete='email', tipo='email') }}
+    {{ campo(form.senha, autocomplete='current-password') }}
+    {{ form.enviar(class_='btn btn-primary w-100') }}
+  </form>
+  <p class="mt-3 mb-0">Ainda não tem conta? <a href="{{ url_for('auth.cadastro') }}">Criar conta</a></p>
+{% endblock %}

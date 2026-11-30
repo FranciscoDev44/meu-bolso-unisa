@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_campos.html" import campo, opcoes %}
+{% block titulo %}{{ titulo }} · Meu Bolso{% endblock %}
+{% block conteudo %}
+  <div class="formulario-estreito">
+    <h1 class="h3 mb-3">{{ titulo }}</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ opcoes(form.tipo) }}
+      {{ campo(form.valor, inputmode='decimal', ajuda='Exemplos: 25,90 ou 1.250,00') }}
+      {{ campo(form.data, tipo='date') }}
+      {{ campo(form.categoria_id, select=True, ajuda='A categoria precisa ser do mesmo tipo do lançamento.') }}
+      {{ campo(form.forma_pagamento, select=True) }}
+      {{ campo(form.descricao) }}
+      <div class="d-flex gap-2">
+        {{ form.enviar(class_='btn btn-primary') }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('lancamentos.lista') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

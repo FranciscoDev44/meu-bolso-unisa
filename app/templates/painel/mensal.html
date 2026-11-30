@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block titulo %}Painel de {{ nome_mes }} · Meu Bolso{% endblock %}
+
+{% macro variacao(linha) %}
+  {% if linha.variacao == 0 %}
+    <span class="variacao-igual">sem variação</span>
+  {% else %}
+    <span class="{{ 'variacao-alta' if linha.variacao > 0 else 'variacao-baixa' }}">
+      <span class="visually-hidden">{{ 'Aumentou' if linha.variacao > 0 else 'Diminuiu' }}</span>
+      {{ linha.variacao | brl_sinal }}
+      {% if linha.variacao_decimos is none %}(sem gasto no mês anterior){% else %}({{ linha.variacao_decimos | pct_sinal }}){% endif %}
+    </span>
+  {% endif %}
+{% endmacro %}
+
+{% block conteudo %}
+  <h1 class="h3 mb-3">Painel</h1>
+
+  <div class="navegacao-mes">
+    {% if mes_anterior_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('painel.mensal', mes=mes_anterior_url) }}" aria-label="Mês anterior: {{ nome_mes_anterior }}">‹ {{ nome_mes_anterior }}</a>{% endif %}
+    <p class="mes-atual" aria-live="polite">{{ nome_mes | capitalize }}</p>
+    {% if mes_seguinte_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('painel.mensal', mes=mes_seguinte_url) }}" aria-label="Próximo mês">Próximo mês ›</a>{% endif %}
+    {% if not eh_mes_atual %}<a href="{{ url_for('painel.mensal') }}">Voltar ao mês atual</a>{% endif %}
+    <form method="get" class="d-flex align-items-center gap-2 ms-md-auto">
+      <label for="mes" class="form-label mb-0 small">Ir para o mês</label>
+      <input type="month" id="mes" name="mes" class="form-control form-control-sm w-auto" value="{{ mes_texto }}"
+             min="2000-01" max="2100-12" pattern="\d{4}-\d{2}" placeholder="AAAA-MM">
+      <button type="submit" class="btn btn-primary btn-sm">Ir</button>
+    </form>
+  </div>
+
+  <dl class="resumo-filtro" aria-label="Resumo de {{ nome_mes }}">
+    <div><dt>Receitas</dt><dd class="valor valor-receita">{{ resumo.receitas | brl }}</dd></div>
+    <div><dt>Despesas</dt><dd class="valor valor-despesa">{{ resumo.despesas | brl }}</dd></div>
+    <div><dt>Saldo do mês</dt><dd class="valor">{{ resumo.saldo | brl_sinal if resumo.saldo < 0 else resumo.saldo | brl }}</dd></div>
+  </dl>
+
+  {% if resumo.quantidade == 0 %}
+    <p class="text-secondary">Nenhum lançamento em {{ nome_mes }}.</p>
+    <a class="btn btn-primary mb-4" href="{{ url_for('lancamentos.novo') }}">Registrar lançamento</a>
+  {% endif %}
+
+  {% if resumo.quantidade > 0 %}
+  <section class="secao-painel" aria-labelledby="titulo-categorias">
+    <h2 id="titulo-categorias">Para onde foi o dinheiro</h2>
+    {% if categorias %}
+      <div class="grafico" style="height: {{ 5 + categorias | length * 2.4 }}rem">
+        <canvas id="grafico-categorias" role="img"
+                aria-label="Gráfico de barras com o total gasto em cada categoria em {{ nome_mes }}. Os mesmos valores estão na tabela abaixo."></canvas>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle tabela-painel">
+          <caption class="visually-hidden">Despesas de {{ nome_mes }} por categoria, da maior para a menor</caption>
+          <thead>
+            <tr>
+              <th scope="col">Categoria</th>
+              <th scope="col" class="text-end">Valor</th>
+              <th scope="col" class="text-end">% das despesas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in categorias %}
+            <tr>
+              <td><a href="{{ url_for('lancamentos.lista', categoria_id=c.categoria_id, tipo='despesa', data_inicio=inicio_iso, data_fim=fim_iso) }}"
+                     aria-label="Ver os lançamentos de {{ c.nome }} em {{ nome_mes }}">{{ c.nome }}</a></td>
+              <td class="text-end valor">{{ c.centavos | brl }}</td>
+              <td class="text-end valor">{{ c.decimos | pct }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td class="text-end valor">{{ resumo.despesas | brl }}</td>
+              <td class="text-end valor">100,0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <script type="application/json" id="dados-grafico">{{ dados_grafico | tojson }}</script>
+    {% else %}
+      <p class="text-secondary">Nenhuma despesa registrada em {{ nome_mes }}.</p>
+    {% endif %}
+  </section>
+
+  {% if maiores %}
+  <section class="secao-painel" aria-labelledby="titulo-maiores">
+    <h2 id="titulo-maiores">Maiores despesas do mês</h2>
+    <div class="table-responsive">
+      <table class="table align-middle tabela-painel">
+        <caption class="visually-hidden">As {{ maiores | length }} maiores despesas de {{ nome_mes }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Categoria</th>
+            <th scope="col" class="text-end">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in maiores %}
+          <tr>
+            <td class="text-nowrap">{{ l.data | data_br }}</td>
+            <td>{{ l.descricao or '—' }}</td>
+            <td>{{ l.categoria.nome }}</td>
+            <td class="text-end valor valor-despesa">−{{ l.valor_centavos | brl }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {% if comparacao %}
+  <section class="secao-painel" aria-labelledby="titulo-comparacao">
+    <h2 id="titulo-comparacao">Comparação com o mês anterior</h2>
+    <div class="table-responsive">
+      <table class="table align-middle tabela-painel">
+        <caption class="visually-hidden">Despesas por categoria em {{ nome_mes_anterior }} e em {{ nome_mes }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Categoria</th>
+            <th scope="col" class="text-end">{{ nome_mes_anterior | capitalize }}</th>
+            <th scope="col" class="text-end">{{ nome_mes | capitalize }}</th>
+            <th scope="col" class="text-end">Variação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in comparacao %}
+          <tr>
+            <td>{{ l.nome }}</td>
+            <td class="text-end valor">{{ l.anterior | brl }}</td>
+            <td class="text-end valor">{{ l.atual | brl }}</td>
+            <td class="text-end valor">{{ variacao(l) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{{ total_comparacao.nome }}</th>
+            <td class="text-end valor">{{ total_comparacao.anterior | brl }}</td>
+            <td class="text-end valor">{{ total_comparacao.atual | brl }}</td>
+            <td class="text-end valor">{{ variacao(total_comparacao) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if categorias %}
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/painel.js') }}"></script>
+  {% endif %}
+{% endblock %}

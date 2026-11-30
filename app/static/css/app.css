@@ -1,0 +1,143 @@
+/* Identidade visual do Meu Bolso: verde-musgo sobre fundo claro.
+   Os valores sobrescrevem as variáveis do Bootstrap, sem alterar seus arquivos. */
+:root {
+  --mb-fundo: #f3f5f2;
+  --mb-texto: #1f2a26;
+  --mb-primaria: #0b6e55;
+  --mb-primaria-escura: #08543f;
+
+  --bs-body-bg: var(--mb-fundo);
+  --bs-body-color: var(--mb-texto);
+  --bs-primary: var(--mb-primaria);
+  --bs-primary-rgb: 11, 110, 85;
+  --bs-link-color: var(--mb-primaria);
+  --bs-link-color-rgb: 11, 110, 85;
+  --bs-link-hover-color: var(--mb-primaria-escura);
+  --bs-link-hover-color-rgb: 8, 84, 63;
+  --bs-focus-ring-color: rgba(11, 110, 85, 0.35);
+  --bs-border-radius: 0.5rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--mb-primaria);
+  --bs-btn-border-color: var(--mb-primaria);
+  --bs-btn-hover-bg: var(--mb-primaria-escura);
+  --bs-btn-hover-border-color: var(--mb-primaria-escura);
+  --bs-btn-active-bg: var(--mb-primaria-escura);
+  --bs-btn-active-border-color: var(--mb-primaria-escura);
+  --bs-btn-disabled-bg: var(--mb-primaria);
+  --bs-btn-disabled-border-color: var(--mb-primaria);
+  --bs-btn-focus-shadow-rgb: 11, 110, 85;
+}
+
+.barra-topo {
+  background: #fff;
+  border-bottom: 1px solid #dde3df;
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--mb-primaria);
+  text-decoration: none;
+}
+
+/* Telas de entrada e cadastro: apresentação à esquerda, formulário à direita */
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  max-width: 62rem;
+  margin: 1rem auto 0;
+}
+
+.auth-apresentacao {
+  background: var(--mb-primaria);
+  color: #fff;
+  border-radius: var(--bs-border-radius);
+  padding: 1.75rem;
+}
+
+.auth-apresentacao h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.auth-apresentacao p {
+  margin: 0;
+  max-width: 34ch;
+}
+
+.auth-formulario {
+  background: #fff;
+  border: 1px solid #dde3df;
+  border-radius: var(--bs-border-radius);
+  padding: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .auth-layout {
+    grid-template-columns: 5fr 6fr;
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .auth-apresentacao {
+    padding: 2.5rem 2rem;
+  }
+
+  .auth-apresentacao h1 {
+    font-size: 2.25rem;
+  }
+}
+
+/* Navegação */
+.nav-link { color: var(--mb-texto); }
+.nav-link.ativo { color: var(--mb-primaria); font-weight: 600; text-decoration: underline; text-underline-offset: 0.35rem; }
+
+/* Valores monetários: o sinal (+ ou −) já indica o tipo; a cor só reforça */
+.valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.valor-despesa { color: #b3261e; }
+.valor-receita { color: var(--mb-primaria); }
+
+.resumo-filtro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.resumo-filtro > div {
+  background: #fff;
+  border: 1px solid #dde3df;
+  border-radius: var(--bs-border-radius);
+  padding: 0.75rem 1rem;
+}
+.resumo-filtro dt { font-size: 0.8rem; font-weight: 500; color: #4a5752; margin: 0; }
+.resumo-filtro dd { font-size: 1.15rem; font-weight: 700; margin: 0; }
+
+.painel-filtros {
+  background: #fff;
+  border: 1px solid #dde3df;
+  border-radius: var(--bs-border-radius);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.tabela-lancamentos th { font-size: 0.8rem; font-weight: 600; color: #4a5752; white-space: nowrap; }
+.formulario-estreito { max-width: 36rem; }
+
+@media (max-width: 575.98px) {
+  .resumo-filtro { grid-template-columns: 1fr; }
+}
+
+/* Painel mensal */
+.navegacao-mes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1.25rem; }
+.navegacao-mes .mes-atual { font-size: 1.25rem; font-weight: 700; margin: 0; }
+.secao-painel { margin-bottom: 2rem; }
+.secao-painel h2 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+.grafico { position: relative; width: 100%; margin-bottom: 1rem; }
+.variacao-alta { color: #b3261e; }   /* despesa subiu */
+.variacao-baixa { color: var(--mb-primaria); }  /* despesa caiu */
+.variacao-igual { color: #4a5752; }
+.tabela-painel th { font-size: 0.8rem; font-weight: 600; color: #4a5752; }
+.tabela-painel tfoot th, .tabela-painel tfoot td { border-top: 2px solid #c9d1cd; font-weight: 700; }

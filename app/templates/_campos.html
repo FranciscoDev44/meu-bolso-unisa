@@ -1,0 +1,33 @@
+{# Macros de formulário: rótulo, controle, erros e ligação por aria-describedby. #}
+{% macro campo(f, autocomplete=None, tipo=None, select=False, ajuda=None, inputmode=None) %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ f.id }}">{{ f.label.text }}</label>
+    {% set extras = {} %}
+    {% if autocomplete %}{% set _ = extras.update({'autocomplete': autocomplete}) %}{% endif %}
+    {% if tipo %}{% set _ = extras.update({'type': tipo}) %}{% endif %}
+    {% if inputmode %}{% set _ = extras.update({'inputmode': inputmode}) %}{% endif %}
+    {% set descritores = [] %}
+    {% if ajuda %}{% set _ = descritores.append(f.id ~ '-ajuda') %}{% endif %}
+    {% if f.errors %}{% set _ = descritores.append(f.id ~ '-erro') %}{% set _ = extras.update({'aria-invalid': 'true'}) %}{% endif %}
+    {% if descritores %}{% set _ = extras.update({'aria-describedby': descritores | join(' ')}) %}{% endif %}
+    {% set base = 'form-select' if select else 'form-control' %}
+    {{ f(class_=base ~ (' is-invalid' if f.errors else ''), **extras) }}
+    {% if f.errors %}<div id="{{ f.id }}-erro" class="invalid-feedback">{{ f.errors | join(' ') }}</div>{% endif %}
+    {% if ajuda %}<div id="{{ f.id }}-ajuda" class="form-text">{{ ajuda }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro opcoes(f) %}
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">{{ f.label.text }}</legend>
+    {% for opcao in f.choices %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input{{ ' is-invalid' if f.errors }}" type="radio" name="{{ f.name }}"
+               id="{{ f.id }}-{{ opcao.value }}" value="{{ opcao.value }}" {{ 'checked' if f.data == opcao.value }}
+               {% if f.errors %}aria-describedby="{{ f.id }}-erro"{% endif %}>
+        <label class="form-check-label" for="{{ f.id }}-{{ opcao.value }}">{{ opcao.label }}</label>
+      </div>
+    {% endfor %}
+    {% if f.errors %}<div id="{{ f.id }}-erro" class="text-danger small mt-1">{{ f.errors | join(' ') }}</div>{% endif %}
+  </fieldset>
+{% endmacro %}

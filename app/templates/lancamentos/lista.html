@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_campos.html" import campo %}
+{% block titulo %}Lançamentos · Meu Bolso{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Lançamentos</h1>
+    <a class="btn btn-primary" href="{{ url_for('lancamentos.novo') }}">Novo lançamento</a>
+  </div>
+
+  <dl class="resumo-filtro" aria-label="Totais {{ 'do filtro aplicado' if filtrando else 'de todos os lançamentos' }}">
+    <div><dt>Receitas</dt><dd class="valor valor-receita">{{ receitas | brl }}</dd></div>
+    <div><dt>Despesas</dt><dd class="valor valor-despesa">{{ despesas | brl }}</dd></div>
+    <div><dt>Saldo</dt><dd class="valor">{{ (receitas - despesas) | brl }}</dd></div>
+  </dl>
+
+  <form method="get" class="painel-filtros" aria-label="Filtros">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">{{ campo(form.data_inicio, tipo='date') }}</div>
+      <div class="col-6 col-md-3">{{ campo(form.data_fim, tipo='date') }}</div>
+      <div class="col-6 col-md-3">{{ campo(form.tipo, select=True) }}</div>
+      <div class="col-6 col-md-3">{{ campo(form.categoria_id, select=True) }}</div>
+      <div class="col-6 col-md-3">{{ campo(form.forma_pagamento, select=True) }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+      {% if filtrando %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('lancamentos.lista') }}">Limpar filtros</a>{% endif %}
+    </div>
+  </form>
+
+  {% if pagina.items %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle tabela-lancamentos">
+        <caption class="visually-hidden">Lançamentos, do mais recente ao mais antigo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Pagamento</th>
+            <th scope="col" class="text-end">Valor</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in pagina.items %}
+          <tr>
+            <td class="text-nowrap">{{ l.data | data_br }}</td>
+            <td>{{ l.descricao or '—' }}</td>
+            <td>{{ l.categoria.nome }}</td>
+            <td>{{ l.forma_pagamento | rotulo_forma }}</td>
+            <td class="text-end valor {{ 'valor-despesa' if l.tipo == 'despesa' else 'valor-receita' }}">
+              <span class="visually-hidden">{{ 'Despesa' if l.tipo == 'despesa' else 'Receita' }}</span>{{ '−' if l.tipo == 'despesa' else '+' }}{{ l.valor_centavos | brl }}
+            </td>
+            <td class="text-nowrap text-end">
+              <a href="{{ url_for('lancamentos.editar', lancamento_id=l.id) }}" aria-label="Editar lançamento de {{ l.data | data_br }}, {{ l.valor_centavos | brl }}">Editar</a>
+              <span aria-hidden="true">·</span>
+              <a href="{{ url_for('lancamentos.excluir', lancamento_id=l.id) }}" aria-label="Excluir lançamento de {{ l.data | data_br }}, {{ l.valor_centavos | brl }}">Excluir</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagina.pages > 1 %}
+    <nav class="d-flex align-items-center justify-content-between" aria-label="Paginação">
+      {% if pagina.has_prev %}
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('lancamentos.lista', pagina=pagina.prev_num, **filtros_na_url) }}">Anterior</a>
+      {% else %}<span></span>{% endif %}
+      <span class="small text-secondary">Página {{ pagina.page }} de {{ pagina.pages }} · {{ pagina.total }} lançamentos</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('lancamentos.lista', pagina=pagina.next_num, **filtros_na_url) }}">Próxima</a>
+      {% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+  {% else %}
+    <p class="text-secondary">
+      {% if filtrando %}Nenhum lançamento corresponde aos filtros escolhidos.{% else %}Você ainda não registrou nenhum lançamento.{% endif %}
+    </p>
+    {% if not filtrando %}<a class="btn btn-primary" href="{{ url_for('lancamentos.novo') }}">Registrar o primeiro lançamento</a>{% endif %}
+  {% endif %}
+{% endblock %}
